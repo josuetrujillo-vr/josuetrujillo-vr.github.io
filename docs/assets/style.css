@@ -196,7 +196,6 @@ button.button { border: 0; font-family: inherit; cursor: pointer; }
 .detail li + li { margin-top: 6px; }
 .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .shots img { display: block; width: 100%; height: auto; border: 1px solid var(--line); }
-.shots-tall { grid-template-columns: repeat(2, minmax(0, 280px)); }
 .shots figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; }
 .detail > .button, .detail > .private { margin-top: 28px; }
 .private { font-size: 13px; color: var(--muted); }
@@ -245,6 +244,11 @@ summary:focus-visible, .calendar-scroll:focus-visible { outline: 2px solid var(-
 .timeline details { margin-top: 16px; }
 .timeline summary { font-size: 13px; color: var(--text); width: fit-content; min-height: 32px; }
 .timeline summary:hover { color: var(--accent); }
+.other-experience { border-top: 1px solid var(--line); padding-top: 36px; margin-top: 28px; }
+.other-experience > p { font-size: 15px; max-width: 520px; }
+.other-experience article { padding-block: 28px 0; border: 0; }
+.other-experience h4 { font-size: 20px; font-weight: 500; line-height: 1.3; letter-spacing: -.025em; margin: 0 0 7px; }
+.cats-head .figures dt { max-width: 260px; }
 .role-context a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .signature-slot { aspect-ratio: 900 / 680; }
 
@@ -298,7 +302,6 @@ summary:focus-visible, .calendar-scroll:focus-visible { outline: 2px solid var(-
   .more summary { grid-template-columns: 1fr 24px; gap: 2px 16px; }
   .more-kind { grid-row: 2; }
   .more-body, .detail-grid, .shots { grid-template-columns: 1fr; }
-  .shots-tall { grid-template-columns: 1fr 1fr; gap: 12px; }
   .detail { padding: 28px 22px; width: calc(100% - 24px); }
   .detail form { top: -16px; margin: -16px -10px 0 0; }
   .city-slot { height: 62vw; }

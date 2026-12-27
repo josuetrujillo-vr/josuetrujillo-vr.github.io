@@ -24,7 +24,7 @@ contributions.then(data => {
   if (!data) return;
   const figures = document.querySelector('[data-figures]'), block = document.querySelector('[data-calendar]');
   const { total, active, streak } = summarize(data);
-  figures.querySelector('[data-total]').textContent = number.format(total);
+  for (const node of document.querySelectorAll('[data-total]')) node.textContent = number.format(total);
   figures.querySelector('[data-active]').textContent = number.format(active);
   figures.querySelector('[data-streak]').textContent = `${streak} ${streak === 1 ? 'día' : 'días'}`;
   const calendar = block.querySelector('.calendar'), label = block.querySelector('[data-day]');

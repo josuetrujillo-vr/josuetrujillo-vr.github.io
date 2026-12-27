@@ -263,49 +263,52 @@ function terrarium(kit) {
   } };
 }
 
-function fog(kit) {
-  const rng = random(93), n = 8, cell = .3, half = n * cell / 2;
-  kit.box(n * cell + .1, .06, n * cell + .1, { at: [0, -.33, 0], color: 0x0f1114 });
-  for (let x = 0; x < n; x++) for (let z = 0; z < n; z++) {
-    const park = rng() < .1, tall = park ? .015 : .05 + rng() ** 2.4 * .55;
-    kit.box(cell * .72, tall, cell * .72, { at: [(x + .5) * cell - half, -.3 + tall / 2, (z + .5) * cell - half], color: park ? 0x1c2a21 : 0x1b1e24, opacity: .5 });
+// The sample image of the project in 36 x 36 gray levels (one row per string).
+const PICTURE = 'dd5344339edddddddddddddddddd966535ab ee94555538eeedddddddddddddd9666437dd eeb67666648deedddddddddded96776549dc eed667666547bdeedddddeedc96776555bdc eee85677655569bdeedddc99a88876545cdc eefa4577666558a9bcbba856778876658dcb eeec78887667576698897645667777658ccc deee96787777763677967455666665544acc eeee95678887884964647346776655554adb deee97789899983a54338748887775555cdb eeeeb8589989a73b54229739a89986569dcb eeefc99abbbbc83b53248629babaa987accb eeeedcccdda66768745753475479abb99bcb deedccccd932017977761450001476688abb ddecbba8a867224d99864a200347952258bb ddcaa9536b56044acba58913045c974116bb deb8732447844528edd895032486344323ab ddb7326743587734deec811579434332029b ddc8567654346b54cdeb602a96444333118b ddd7666775565589bdda435765532234339a ddd6356654568adc988737bb843223420599 cdc856521358bced534229cc953200121599 bbb96433457cdcdfc4327cbaa73220012578 aaaa877667aedcdefa06ccbab96444334678 aaaa997657bddcddc938bbba997554444677 9a99998889accbbb95169999986655445666 99999999889aba9853335777776665555666 99999a999899887667665444466565555566 9999a9998999877898777544345655565566 999b99988889988777665433334555556566 99bca9999888898643332223333454555545 99bbaa999889888754223323334555465555 9abbba999998888655423333345545545565 9baab99a9aaa887556633445544445545565 9abaaaa988aba87667743456665543454555 9abb99aa8877997677654556666542354444'.split(' ');
+
+function diffusion(kit) {
+  const rng = random(21), size = PICTURE.length, step = 1.5 / size, top = .32;
+  kit.plate(1.72, 1.72, .07, .06, { at: [0, top, -.06], color: 0x15181c, opacity: .9 });
+  kit.path([[-.78, top - .78, 0], [.78, top - .78, 0], [.78, top + .78, 0], [-.78, top + .78, 0], [-.78, top - .78, 0]], { color: accent, opacity: .8 });
+  const cells = [];
+  for (let row = 0; row < size; row++) for (let column = 0; column < size; column++) {
+    const gray = .12 + rng() * .75, light = (parseInt(PICTURE[size - 1 - row][column], 16) / 15) ** 1.7;
+    const u = (column + .5) / size, v = 1 - (row + .5) / size, eye = Math.min(Math.hypot(u - .345, v - .42), Math.hypot(u - .672, v - .405)) < .062;
+    cells.push({ x: (column + .5) * step - .75, y: (row + .5) * step - .75 + top, final: eye && light > .03 ? new THREE.Color(accent).multiplyScalar(.45 + light * 1.6) : new THREE.Color(light, light * .97, light * .92),
+      noise: rng() < .16 ? new THREE.Color(accent) : new THREE.Color(gray, gray, gray * .97), order: rng(), drift: rng() - .3, phase: rng() * TAU });
   }
-  const at = (x, z) => new THREE.Vector3(x * cell - half, -.28, z * cell - half);
-  const route = [at(0, 6), at(2, 6), at(2, 3), at(4, 3), at(4, 5), at(6, 5), at(6, 1), at(8, 1)], walk = polyline(route);
-  const steps = 160, geometry = new THREE.BufferGeometry().setFromPoints(Array.from({ length: steps }, (_, i) => walk(i / (steps - 1)).clone()));
-  const trail = kit.add(new THREE.Line(geometry, kit.own(new THREE.LineBasicMaterial({ color: accent, clippingPlanes: [kit.plane] }))));
-  const trailGlow = Array.from({ length: 40 }, () => kit.solid(new THREE.SphereGeometry(.016, 6, 5), { material: kit.glow(), outline: false }));
-  const pin = kit.add(new THREE.Group());
-  kit.tube(.085, 0, .2, 12, { parent: pin, at: [0, .3, 0], material: kit.face(accent, { emissive: accent, emissiveIntensity: .7 }), outline: false });
-  kit.solid(new THREE.SphereGeometry(.095, 16, 12), { parent: pin, at: [0, .43, 0], material: kit.face(accent, { emissive: accent, emissiveIntensity: .7 }), outline: false });
-  const ring = kit.circle(.16, { parent: pin, turn: [Math.PI / 2, 0, 0], color: accent, opacity: .9 }, 32);
-  const puffs = [];
-  for (let x = 0; x < 15; x++) for (let z = 0; z < 15; z++) for (let y = 0; y < 2; y++) puffs.push({
-    x: (x + .5) / 15 * 2 * half - half + (rng() - .5) * .1, y: -.12 + y * .17 + rng() * .1, z: (z + .5) / 15 * 2 * half - half + (rng() - .5) * .1, s: .13 + rng() * .08, k: rng() * TAU });
-  const passes = Array.from({ length: 60 }, (_, i) => walk(i / 59).clone());
-  // Point of the route that first comes close to each puff.
-  for (const puff of puffs) puff.free = passes.findIndex(point => Math.hypot(point.x - puff.x, point.z - puff.z) < .36) / 59;
-  const cloud = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), kit.own(new THREE.MeshStandardMaterial({
-    color: 0xaab2bd, transparent: true, opacity: .17, roughness: 1, depthWrite: false, clippingPlanes: [kit.plane] })), puffs.length);
-  cloud.frustumCulled = false;
-  cloud.renderOrder = 3;
-  kit.add(cloud);
-  return { fit: [3.75, 2.75], lift: .12, tilt: .66, yaw: .62, turn: .8, update({ p, t }) {
-    const done = window01(p, .1, .82);
-    pin.position.copy(walk(done));
-    pin.position.y += Math.abs(Math.sin(t * 2.6)) * .04;
-    ring.scale.setScalar(.7 + fract(t * .6) * 1.1);
-    geometry.setDrawRange(0, Math.max(2, Math.ceil(done * steps)));
-    trailGlow.forEach((dot, i) => { dot.position.copy(walk(done * i / 39)); });
-    puffs.forEach((puff, i) => {
-      const gone = puff.free < 0 ? 0 : smooth((done - puff.free + .02) / .07);
-      helper.position.set(puff.x + Math.sin(t * .3 + puff.k) * .03, puff.y + gone * .3, puff.z);
-      helper.rotation.set(0, puff.k, 0);
-      helper.scale.setScalar(Math.max(.0001, puff.s * (1 - gone)));
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(step * .9, step * .9, .04), kit.own(new THREE.MeshBasicMaterial({ clippingPlanes: [kit.plane] })), cells.length);
+  mesh.frustumCulled = false;
+  kit.add(mesh);
+  const chip = kit.add(new THREE.Group(), { at: [0, -.98, .3] });
+  kit.box(1.15, .05, .8, { parent: chip, color: 0x101714 });
+  kit.box(.6, .1, .5, { parent: chip, at: [0, .08, 0], color: 0x1b1f25, opacity: .9 });
+  const core = kit.own(new THREE.MeshStandardMaterial({ color: 0x3a1a10, emissive: accent, emissiveIntensity: .5, clippingPlanes: [kit.plane] }));
+  kit.box(.34, .03, .28, { parent: chip, at: [0, .145, 0], material: core, edge: accent });
+  const pins = [];
+  for (let i = 0; i < 14; i++) for (const side of [-1, 1]) { const x = -.27 + i * .0415; pins.push(x, .03, side * .25, x, .03, side * .34); }
+  kit.segments(pins, { parent: chip, opacity: .6 });
+  const wires = [-.36, -.18, 0, .18, .36].map(x => {
+    const points = [[x * .35, -.83, .3], [x, -.7, .1], [x, top - .8, 0]];
+    kit.path(points, { color: accent, opacity: .5 });
+    return { run: polyline(points.map(point => new THREE.Vector3(...point))), dot: kit.solid(new THREE.SphereGeometry(.018, 8, 6), { material: kit.glow(), outline: false }) };
+  });
+  const color = new THREE.Color();
+  return { fit: [2.5, 2.55], tilt: .14, yaw: -.42, turn: .9, update({ p, t }) {
+    const clean = window01(p, .14, .56);
+    cells.forEach((cell, i) => {
+      const done = smooth(clean * 1.9 - cell.order * .9), left = 1 - done;
+      helper.position.set(cell.x, cell.y, left * (cell.drift * .75 + Math.sin(t * 1.6 + cell.phase) * .05));
+      helper.rotation.set(0, 0, 0);
+      helper.scale.setScalar(1 - left * .35);
       helper.updateMatrix();
-      cloud.setMatrixAt(i, helper.matrix);
+      mesh.setMatrixAt(i, helper.matrix);
+      color.copy(cell.noise).multiplyScalar(.75 + .25 * Math.sin(t * 5 + cell.phase)).lerp(cell.final, done);
+      mesh.setColorAt(i, color);
     });
-    cloud.instanceMatrix.needsUpdate = true;
+    mesh.instanceMatrix.needsUpdate = mesh.instanceColor.needsUpdate = true;
+    core.emissiveIntensity = .45 + .35 * Math.sin(t * 3) * (1 - clean * .6);
+    wires.forEach(({ run, dot }, i) => { dot.position.copy(run(fract(t * .5 + i * .23))); });
   } };
 }
 
@@ -421,7 +424,7 @@ function signature(kit) {
   } };
 }
 
-const BUILDERS = { pcb, bus, tv, kiosk, terrarium, fog, radio, city, climb, signature };
+const BUILDERS = { pcb, bus, tv, kiosk, terrarium, diffusion, radio, city, climb, signature };
 
 export function buildModel(name, data) {
   const kit = new Kit(), model = BUILDERS[name](kit, data);
