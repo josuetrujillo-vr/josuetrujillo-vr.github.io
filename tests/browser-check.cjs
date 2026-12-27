@@ -80,7 +80,7 @@ const checks = {
   },
   async 'without JavaScript all project details can be read'(open) {
     const { page } = await open({ context: { javaScriptEnabled: false } });
-    assert.equal(await page.locator('#dialog-niebla').isVisible(), true);
+    assert.equal(await page.locator('#dialog-sdturbo').isVisible(), true);
     assert.ok(await page.locator('#contributions noscript tr').count() >= 12);
   },
   async 'contributions use the bundled copy when the published data fails'(open) {

@@ -5,7 +5,7 @@ const fs = require('node:fs/promises'), path = require('node:path');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const sharp = require(process.env.SHARP_MODULE || 'sharp');
 const base = process.env.BASE_URL || 'http://127.0.0.1:4177/', out = path.resolve(__dirname, '../docs/assets/images/models');
-const project = [900, 720], sizes = { pcb: project, bus: project, tv: project, kiosk: project, terrarium: project, fog: project, radio: project,
+const project = [900, 720], sizes = { pcb: project, bus: project, tv: project, kiosk: project, terrarium: project, diffusion: project, radio: project,
   city: [1600, 560], climb: [640, 840], signature: [900, 680] };
 (async () => {
   await fs.mkdir(out, { recursive: true });

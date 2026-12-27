@@ -7,14 +7,14 @@ Que reclutadores y desarrolladores vean la experiencia real de Josue: Electronic
 
 ## Recorrido
 1. **Inicio.** El retrato se deshace en filamentos que forman el primer modelo.
-2. **Electronic Cats.** Placa electrónica 3D; cada chip es un tema: compras y pagos, inventario, lectura de facturas, KiCad con Odoo, punto de venta. Cifras: 56 PR abiertos, 42 integrados, 4 repositorios (corte 2026-12-27).
-3. **Proyectos con modelo.** VoyMX (autobús), CastBridge (tele), Qrono (quiosco QR), Terrario Vivo (terrario), Niebla (ciudad con niebla), Frecuencia 93.7 (radio). «Ver más» abre problema, aportación, tecnologías, capturas y enlace si es público.
+2. **Electronic Cats.** Placa electrónica 3D; cada chip es un tema: compras y pagos, inventario, lectura de facturas, KiCad con Odoo, punto de venta. Cifra: total de contribuciones en GitHub.
+3. **Proyectos con modelo.** VoyMX (autobús), CastBridge (tele), Qrono (quiosco QR), Terrario Vivo (terrario), SD-Turbo sin conexión (imagen que sale del ruido), Frecuencia 93.7 (radio). «Ver más» abre problema, aportación, tecnologías, capturas y enlace si es público.
 4. **Más proyectos.** Lista compacta con los demás, incluidos los que ya estaban en la página.
 5. **Contribuciones.** Calendario como ciudad de barras 3D, actualizado a diario, más calendario plano consultable.
-6. **Trayectoria, formación, herramientas y contacto.** Se conservan, más compactos.
+6. **Trayectoria, formación, herramientas y contacto.** Se conservan, más compactos. «Otra experiencia» separa el trabajo ajeno a la carrera.
 
 ## Límites
-- Electronic Cats: solo problemas resueltos y cifras de PR. Sin capturas, código, enlaces, proveedores ni nombres de compañeros.
+- Electronic Cats: solo problemas resueltos, sin cifras de PR. Sin capturas, código, enlaces, proveedores ni nombres de compañeros.
 - Proyectos privados: visibles, marcados «Código privado», sin enlace.
 - No inventar métricas, capturas ni resultados. Los prototipos se nombran como prototipos.
 - Scroll nativo. Sin WebGL, sin JavaScript o con movimiento reducido: imágenes fijas de los mismos modelos y todo el contenido disponible.
