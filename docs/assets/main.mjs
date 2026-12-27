@@ -5,7 +5,7 @@ const root = document.documentElement;
 const canvas = document.querySelector('.scene-canvas');
 const pause = document.querySelector('.motion-toggle');
 const portrait = document.querySelector('.portrait');
-const slots = [...document.querySelectorAll('[data-scene-slot]')];
+let slots = [...document.querySelectorAll('[data-scene-slot]')];
 const steps = [...document.querySelectorAll('[data-step]')];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const compactScreen = matchMedia('(max-width: 860px), (pointer: coarse)');
@@ -41,14 +41,17 @@ contributions.then(data => {
   };
   calendar.addEventListener('pointerover', show);
   calendar.addEventListener('click', show);
-  const body = block.querySelector('tbody');
-  for (const { month, count } of months(data)) {
-    const row = body.insertRow(), head = document.createElement('th');
-    head.scope = 'row';
-    head.textContent = readDate(longMonth, `${month}-01`);
-    row.append(head);
-    row.insertCell().textContent = number.format(count);
-  }
+  const fill = (table, rows) => {
+    for (const [name, count] of rows) {
+      const row = table.tBodies[0].insertRow(), head = document.createElement('th');
+      head.scope = 'row';
+      head.textContent = name;
+      row.append(head);
+      row.insertCell().textContent = number.format(count);
+    }
+  };
+  fill(block.querySelector('[data-months]'), months(data).map(({ month, count }) => [readDate(longMonth, `${month}-01`), count]));
+  fill(block.querySelector('[data-days]'), data.days.filter(day => day.count).reverse().map(day => [readDate(longDate, day.date), day.count]));
   block.querySelector('[data-updated]').textContent = readDate(longDate, data.updated);
   figures.hidden = block.hidden = false;
   const scroller = block.querySelector('.calendar-scroll');
@@ -67,11 +70,10 @@ for (const button of document.querySelectorAll('[data-dialog]')) {
 
 /* Scene. */
 let stage = null, attempt = 0, request = 0, previous = null, time = 0, paused = false, dirty = true;
-let stages = [], viewport = { width: 1, height: 1 };
+let stages = [], step = -1, restAt = 0;
 const pointer = { x: 0, y: 0 }, aim = { x: 0, y: 0 }, progress = {}, elements = new Map(slots.map(slot => [slot.dataset.sceneSlot, slot]));
 
 function measure() {
-  viewport = { width: root.clientWidth, height: innerHeight };
   const limit = Math.max(0, root.scrollHeight - innerHeight);
   let last = 0;
   stages = slots.map((slot, index) => {
@@ -125,12 +127,14 @@ function draw(now) {
       pointer[axis] += (aim[axis] - pointer[axis]) * ease;
       settling ||= Math.abs(aim[axis] - pointer[axis]) > .002;
     }
-    const cats = frame.from === 'pcb' || frame.to === 'pcb';
-    stage.render({ frame, rects, progress, time, pointer, active: cats ? activeStep() : -1 });
+    const active = frame.from === 'pcb' || frame.to === 'pcb' ? activeStep() : -1;
+    // A chip takes a moment to rise after its step becomes active, also while paused.
+    if (active !== step) { step = active; restAt = now + 1200; }
+    stage.render({ frame, rects, progress, time, pointer, active });
     root.classList.add('scene-ready');
     pause.hidden = false;
     // Between two models the filaments are always on screen.
-    if (settling || (!paused && (onScreen || frame.from !== frame.to)) || (paused && cats)) schedule(); else previous = null;
+    if (settling || (!paused && (onScreen || frame.from !== frame.to)) || now < restAt) schedule(); else previous = null;
   } catch (error) { console.error(error); release(); }
 }
 
@@ -157,6 +161,11 @@ async function start() {
   try {
     const [{ createStage }, data] = await Promise.all([import('./scene/stage.mjs'), contributions, portrait.decode()]);
     if (current !== attempt) return;
+    if (!data) {
+      // Without data there is no city to build: keep its still image.
+      slots = slots.filter(slot => slot.dataset.sceneSlot !== 'city');
+      elements.get('city').dataset.still = '';
+    }
     stage = createStage(canvas, { names: slots.map(slot => slot.dataset.sceneSlot), portrait, data: { city: data || undefined }, compact: compactScreen.matches });
     if (!stage) return;
     dirty = true;

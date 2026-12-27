@@ -11,7 +11,9 @@ test('accepts the published format', () => {
 });
 test('rejects malformed data', () => {
   for (const bad of [null, [], {}, { ...good, days: [] }, { ...good, total: '9' }, { ...good, total: 8 },
-    { ...good, days: [['x', 1, 1]] }, { ...good, days: [['2026-12-25', -1, 1]] }, { ...good, days: [['2026-12-25', 1, 9]] }]) {
+    { ...good, days: [['x', 1, 1]] }, { ...good, days: [['2026-12-25', -1, 1]] }, { ...good, days: [['2026-12-25', 1, 9]] },
+    { ...good, days: [['2026-12-24', 3, 1], ['2026-12-26', 6, 4]] }, { ...good, days: [['2026-12-26', 3, 1], ['2026-12-26', 6, 4]] },
+    { ...good, days: [['2026-13-45', 9, 1]] }]) {
     assert.equal(parseContributions(bad), null);
   }
 });

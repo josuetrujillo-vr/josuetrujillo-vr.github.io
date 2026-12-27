@@ -5,11 +5,15 @@ const isCount = value => Number.isSafeInteger(value) && value >= 0;
 export function parseContributions(json) {
   if (!json || !Array.isArray(json.days) || !json.days.length || !isCount(json.total) || !DATE.test(json.updated)) return null;
   const days = [];
-  let sum = 0;
+  let sum = 0, previous = null;
   for (const entry of json.days) {
     if (!Array.isArray(entry)) return null;
     const [date, count, level] = entry;
     if (!DATE.test(date) || !isCount(count) || !isCount(level) || level > 4) return null;
+    // The calendar needs every day, in order and without gaps.
+    const time = Date.parse(`${date}T00:00:00Z`);
+    if (Number.isNaN(time) || (previous !== null && time - previous !== 86400000)) return null;
+    previous = time;
     days.push({ date, count, level });
     sum += count;
   }

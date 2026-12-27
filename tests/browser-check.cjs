@@ -44,14 +44,17 @@ const checks = {
     await ready(page);
     await page.locator('.motion-toggle').click();
     assert.equal(await page.locator('.motion-toggle').getAttribute('aria-pressed'), 'true');
-    await page.waitForTimeout(1500);
-    const frames = await page.evaluate(() => new Promise(resolve => {
-      const original = window.requestAnimationFrame;
-      let count = 0;
-      window.requestAnimationFrame = callback => { count++; return original(callback); };
-      setTimeout(() => resolve(count), 500);
-    }));
-    assert.equal(frames, 0);
+    for (const selector of ['#hero', '[data-step]:nth-child(3)']) {
+      await page.evaluate(target => document.querySelector(target).scrollIntoView({ block: 'center', behavior: 'instant' }), selector);
+      await page.waitForTimeout(2600);
+      const frames = await page.evaluate(() => new Promise(resolve => {
+        const original = window.requestAnimationFrame;
+        let count = 0;
+        window.requestAnimationFrame = callback => { count++; return original(callback); };
+        setTimeout(() => resolve(count), 500);
+      }));
+      assert.equal(frames, 0, `still drawing at ${selector}`);
+    }
   },
   async 'reduced motion shows still images'(open) {
     const { page, errors } = await open({ context: { reducedMotion: 'reduce' } });
@@ -78,11 +81,14 @@ const checks = {
   async 'without JavaScript all project details can be read'(open) {
     const { page } = await open({ context: { javaScriptEnabled: false } });
     assert.equal(await page.locator('#dialog-niebla').isVisible(), true);
+    assert.ok(await page.locator('#contributions noscript tr').count() >= 12);
   },
   async 'contributions use the bundled copy when the published data fails'(open) {
     const { page } = await open({ remote: route => route.fulfill({ status: 200, contentType: 'application/json', body: '{"days":"broken"}' }) });
     await page.waitForSelector('[data-calendar]:not([hidden])', { state: 'attached' });
     assert.ok(await page.locator('.calendar i').count() > 300);
+    assert.ok(await page.locator('[data-days] tbody tr').count() > 0);
+    assert.ok(await page.locator('[data-months] tbody tr').count() >= 12);
   },
   async 'without any contribution data the rest of the page works'(open) {
     const { page } = await open({ noData: true });
@@ -91,6 +97,7 @@ const checks = {
     await page.evaluate(() => document.querySelector('.city-slot').scrollIntoView({ behavior: 'instant' }));
     await page.waitForTimeout(500);
     assert.equal(await page.locator('html.scene-ready').count(), 1);
+    assert.equal(await seen(page, '[data-scene-slot="city"] img'), 'visible');
   },
 };
 

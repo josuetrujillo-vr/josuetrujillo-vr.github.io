@@ -142,7 +142,7 @@ body { overflow-x: clip; }
 .scene-canvas[hidden] { display: none; }
 .portrait-slot { aspect-ratio: 1; }
 .scene-fallback:not(.portrait) { display: block; width: 100%; height: 100%; object-fit: contain; }
-.scene-ready .scene-fallback:not(.portrait) { visibility: hidden; }
+.scene-ready .scene-slot:not([data-still]) .scene-fallback:not(.portrait) { visibility: hidden; }
 .scene-ready .portrait { opacity: 0; }
 
 .fine { font-size: 12px; margin-top: 20px; }
