@@ -31,11 +31,11 @@ export function months({ days }) {
   return [...totals].map(([month, count]) => ({ month, count }));
 }
 
-/** Tries each address in order and returns the first valid file. */
+/** Tries each address in order and returns the first valid file. The scene waits for it, so only the last one may be slow. */
 export async function loadContributions(urls, get = fetch) {
-  for (const url of urls) {
+  for (const [index, url] of urls.entries()) {
     try {
-      const response = await get(url, { signal: AbortSignal.timeout(5000) });
+      const response = await get(url, { signal: AbortSignal.timeout(index < urls.length - 1 ? 1500 : 8000) });
       const data = response.ok && parseContributions(await response.json());
       if (data) return data;
     } catch { /* The next address is the fallback. */ }
